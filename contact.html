@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Contacto — MAXIQUEEN</title>
+  <meta name="description" content="Contacto oficial MAXIQUEEN. Diagnóstico humano estructurado."/>
+  <link rel="stylesheet" href="/assets/css/main.css"/>
+  <script defer src="/assets/js/contact.js"></script>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="/">MAXIQUEEN</a>
+    <div class="nav-links">
+      <a href="system.html">Sistema</a>
+      <a href="process.html">Proceso</a>
+      <a href="community.html">Comunidad</a>
+      <a class="btn alt" href="license.html">Licencia</a>
+    </div>
+  </div>
+</nav>
+
+<header class="container" style="padding-top:64px">
+  <span class="badge">Diagnóstico inicial</span>
+  <h1 class="h1">Contacto directo y estructurado</h1>
+  <p class="muted" style="max-width:680px">
+    Este no es un formulario automático. Es el primer paso de tu reconstrucción.
+  </p>
+</header>
+
+<hr class="sep"/>
+
+<section class="container">
+  <div class="card" style="max-width:720px;margin:auto">
+
+    <form id="contactForm">
+
+      <label>Nombre completo</label>
+      <input type="text" name="name" required/>
+
+      <label>Email</label>
+      <input type="email" name="email" required/>
+
+      <label>¿Cuál es tu principal bloqueo hoy?</label>
+      <textarea name="problem" rows="4" required></textarea>
+
+      <label>Nivel de compromiso</label>
+      <select name="commitment" required>
+        <option value="">Selecciona</option>
+        <option>Alto</option>
+        <option>Medio</option>
+        <option>Explorando</option>
+      </select>
+
+      <button class="btn" type="submit">Enviar diagnóstico</button>
+
+      <p id="formMessage" class="muted" style="margin-top:12px"></p>
+
+    </form>
+
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <small>© <span id="y"></span> MAXIQUEEN</small>
+  </div>
+</footer>
+
+<script>
+document.getElementById('y').textContent=new Date().getFullYear()
+</script>
+
+</body>
+</html>

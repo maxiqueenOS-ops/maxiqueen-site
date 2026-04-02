@@ -1,0 +1,2084 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MaxiQueen OS | Sistema Digital Integral</title>
+<meta name="description" content="JavaScript es el cuerpo, Python es la mente, tú eres la conciencia. MaxiQueen OS es un sistema digital integral diseñado para convertir ideas, historias y negocios en activos digitales rentables.">
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="/maxiqueen-os/favicon.ico">
+
+<!-- Tailwind CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+
+async function register() {
+  const response = await fetch("http://127.0.0.1:8000/users/register", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      email: document.getElementById("reg_email").value,
+      password: document.getElementById("reg_password").value
+    })
+  });
+
+  const data = await response.json();
+  alert(JSON.stringify(data));
+}
+
+async function pagar() {
+  const res = await fetch("/create-checkout-session", { method: "POST" });
+  const data = await res.json();
+  window.location.href = data.url;
+}
+
+async function login() {
+  const response = await fetch("http://127.0.0.1:8000/users/login", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      email: document.getElementById("login_email").value,
+      password: document.getElementById("login_password").value
+    })
+  });
+
+  const data = await response.json();
+  console.log(data);
+
+  if(data.access_token){
+      localStorage.setItem("token", data.access_token);
+      window.location.href = "dashboard.html";
+  } else {
+      alert("Error al iniciar sesión");
+  }
+}
+
+</script>
+
+<style>
+/* =====================
+   VARIABLES / TEMAS
+===================== */
+:root {
+  --accent:#facc15;
+  --bg-main:#0b1220;
+  --text-main:#f4ff23;
+  --card-bg:#151517;
+  --border-soft:#34ff19;
+  --btn-bg:#facc15;
+  --btn-text:#6e3838;
+  --bg-soft:rgba(4, 9, 19, 0.45);
+}
+
+[data-theme="light"] {
+  --accent:#22e670;
+  --bg-main:#0c2f76;
+  --text-main:#0cff07;
+  --card-bg:#000000;
+  --border-soft:#a7ff03;
+  --btn-bg:#ef8300;
+  --btn-text:#690707;
+  --bg-soft:rgb(9, 9, 67);
+}
+
+html,body{
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255, 251, 16, 0.174), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(8, 43, 117, 0.08), transparent 40%),
+    linear-gradient(180deg, #282f3dc2 15%, #020a2b85 100%);
+  color:var(--text-main)!important;
+  font-family:'Poppins',system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+  overflow-x:hidden;
+  transition:background .35s,color .35s;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* =====================
+   EFECTOS GENERALES
+===================== */
+.fade-in{opacity:0;transform:translateY(20px);animation:fadeIn .9s ease forwards;}
+@keyframes fadeIn{to{opacity:1;transform:translateY(0);}}
+
+.glass{
+  background:var(--bg-soft);
+  backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.08);
+  box-shadow:0 10px 40px rgba(2,0,0,.25);
+}
+
+[data-theme="light"] .glass{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(0,0,0,.25);
+}
+
+/* =====================
+   ANIMACIONES
+===================== */
+@keyframes floatInfinite{
+  0%{transform:translate3d(0,0,0) rotateX(0deg) rotateY(0deg);}
+  25%{transform:translate3d(0,6px,0) rotateX(1deg) rotateY(-1deg);}
+  50%{transform:translate3d(0,-4px,0) rotateX(-1deg) rotateY(1deg);}
+  75%{transform:translate3d(0,6px,0) rotateX(1deg) rotateY(-1deg);}
+  100%{transform:translate3d(0,0,0) rotateX(0deg) rotateY(0deg);}
+}
+
+@keyframes bounce-slow{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-14px);}
+}
+.animate-bounce-slow{animation:bounce-slow 3.2s ease-in-out infinite;}
+
+@keyframes pulse-slow{
+  0%,100%{opacity:.18;}
+  50%{opacity:.35;}
+}
+.animate-pulse-slow{animation:pulse-slow 6s ease-in-out infinite;}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;}
+}
+
+/* =====================
+   HERO / LOGO
+===================== */
+.hero-avatar{
+  position:relative;
+  animation:floatInfinite 7s ease-in-out infinite;
+}
+.hero-avatar::after{
+  content:'';
+  position:absolute;
+  inset:-14px;
+  border-radius:9999px;
+  background:conic-gradient(from 0deg,#f43f5e,#f59e0b,#facc15,#22c55e,#38bdf8,#a855f7,#f43f5e);
+  filter:blur(20px);
+  opacity:.75;
+  z-index:-1;
+}
+
+/* =====================
+   GALERÍA
+===================== */
+.gallery{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:1.5rem;
+}
+.gallery img{
+  width:100%;
+  border-radius:1.5rem;
+  object-fit:cover;
+  transition:.35s cubic-bezier(.4,0,.2,1);
+}
+.gallery img:hover{
+  transform:scale(1.05);
+  box-shadow:0 0 40px rgba(45, 185, 255, 0.35);
+}
+
+/* =====================
+   WHATSAPP FLOAT
+===================== */
+.whatsapp-float{
+  position:fixed;
+  bottom:22px;
+  left:22px;
+  background:#0ec714;
+  color:white;
+  width:56px;
+  height:56px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 10px 28px rgba(0,0,0,.35);
+  z-index:1000;
+  transition:.25s cubic-bezier(.4,0,.2,1);
+}
+.whatsapp-float:hover{transform:scale(1.12);}
+
+/* =====================
+   TOGGLE TEMA
+===================== */
+.toggle-theme{
+  position:fixed;
+  top:18px;
+  right:18px;
+  background:var(--bg-soft);
+  border:1px solid rgba(64, 255, 0, 0.811);
+  padding:7px 16px;
+  border-radius:999px;
+  font-size:.8rem;
+  cursor:pointer;
+  z-index:1000;
+  backdrop-filter:blur(10px);
+  transition:.25s;
+}
+.toggle-theme:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,0,0,.25);}
+
+/* ===================== CHAT ====================== */
+.mq-chat{
+  position:fixed;
+  bottom:24px;
+  right:24px;
+  width:360px;
+  max-height:520px;
+  display:flex;
+  flex-direction:column;
+  border-radius:22px;
+  overflow:hidden;
+  backdrop-filter:blur(25px);
+  background:linear-gradient(
+    145deg,
+    rgba(28, 28, 42, 0.9),
+    rgba(15,15,20,0.8)
+  );
+  border:1px solid rgba(255,255,255,0.08);
+  box-shadow:
+    0 30px 90px rgba(0,0,0,.6),
+    0 0 40px rgba(250,204,21,.15);
+  z-index:9999;
+}
+
+.mq-chat-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px 16px;
+  font-weight:600;
+  background:rgba(255,255,255,0.03);
+  border-bottom:1px solid rgba(255,255,255,0.05);
+}
+
+.mq-chat-controls button{
+  background:none;
+  border:none;
+  color:#ccc;
+  font-size:14px;
+  margin-left:8px;
+  cursor:pointer;
+}
+
+.mq-chat-controls button:hover{
+  color:#41c0eb;
+}
+
+.mq-chat-body{
+  flex:1;
+  padding:14px;
+  overflow-y:auto;
+  font-size:14px;
+}
+
+.mq-chat-input{
+  display:flex;
+  padding:12px;
+  border-top:1px solid rgba(255,255,255,0.05);
+}
+
+.mq-chat-input input{
+  flex:1;
+  padding:8px 10px;
+  border-radius:8px;
+  border:none;
+  background:rgba(255,255,255,0.05);
+  color:#fff;
+}
+
+.mq-chat-input button{
+  margin-left:8px;
+  padding:8px 14px;
+  border-radius:8px;
+  border:none;
+  background:#facc15;
+  color:#000;
+  font-weight:600;
+  cursor:pointer;
+}
+.chat-input button:hover{filter:brightness(1.1);}
+
+.social-icon{width:20px;height:20px;object-fit:contain;display:inline-block}
+/* =====================
+   LICENCIA BOX
+===================== */
+.mq-license-box{
+  max-width:820px;
+  margin:5rem auto 6rem;
+  padding:2.5rem 2.2rem;
+  border-radius:1.75rem;
+  background:var(--bg-soft);
+  backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.08);
+  text-align:center;
+  box-shadow:0 20px 60px rgba(0,0,0,.4);
+}
+.mq-license-box h3{
+  font-size:1.6rem;
+  font-weight:800;
+  margin-bottom:1rem;
+}
+.mq-license-box p{margin-bottom:1rem;color:#d1d5db}
+.mq-license-box ul{
+  text-align:left;
+  max-width:420px;
+  margin:1.25rem auto 1.5rem;
+  color:#e5e7eb;
+}
+.mq-license-box li{margin-bottom:.4rem;}
+.mq-license-check{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.5rem;
+  margin-bottom:1rem;
+}
+.mq-license-box button{
+  padding:.7rem 1.6rem;
+  border-radius:999px;
+  background:var(--accent);
+  color:#120834;
+  font-weight:700;
+  transition:.2s;
+}
+.mq-license-box button:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+}
+.mq-license-box button:not(:disabled):hover{
+  transform:translateY(-1px);
+  filter:brightness(1.05);
+  box-shadow:0 10px 24px rgba(250,204,21,.35);
+}
+</style>
+</head>
+
+<body>
+
+  
+<h2>Registro</h2>
+<input type="email" id="reg_email" placeholder="Email">
+<input type="password" id="reg_password" placeholder="Password">
+<button onclick="register()">Registrarse</button>
+
+<h2>Login</h2>
+<input type="email" id="login_email" placeholder="Email">
+<input type="password" id="login_password" placeholder="Password">
+<button onclick="login()">Iniciar Sesión</button>
+
+<div class="container">
+
+    <h1>-👑 MAXIQUEEN 👑-
+</h1>
+
+🗣️ 
+  <a href="ChatOS.html" class="btn os">
+    ✅Entrar ChatOS 🤖   --   ✨
+  </a>
+
+  <a href="MaxiQueen_Store.html" class="btn store">
+    ✅Entrar a Elegancia femenina ✨   --    👑
+  </a>
+
+  <a href="Store_MaxiQueen.html" class="btn MQstore">
+    ✅Entrar a Negocio real  🚦🚦🚦   
+  </a>
+
+  <a href="inspector MQ.html" class="btn inspector">
+    ✅Entrar a inspeccionar 🧠
+  </a>🚦
+
+   <a href="index-cargado-github.html" class="btn store">
+    ✅Entrar a MaxiqueenOs ✨   --    👑
+  </a>
+
+  <a href="Diagnos.html" class="btn Diagnostico">
+     ✅Entrar a Diagnóstico  🚦 -- 🚦
+  </a>
+
+  <a href="index-venta-Elegante.HTML" class="btn store">
+    ✅Entrar a Venta Elegante        🎯 -- 🚦
+       
+  </a>
+   <a href="/static/crm/CRM_2026.html" target="_blank">Abrir demo 1403 →</a>
+</div>
+<div class="card">
+    <h2>CONTENIDO PRO Maxiqueen OS</h2>
+    <p>Evolucion de tu marca y estructura. 🎯🚦.</p>
+    <a href="/static/dashboard.html" target="_blank">
+Abrir demo mq →
+</a>
+    <a href="/static/crm/CRM_VENTAS.html" target="_blank">Ver Ventas sssss →</a>
+    <a href="/static/crm/CRM_CLIENTES.html" target="_blank">Ver Clientes mq →</a>
+  </div>
+
+  <div class="mq-grid-bg"></div>
+<!-- ================= TOGGLE DARK/LIGHT ================= -->
+<button class="toggle-theme" onclick="toggleTheme()" aria-label="Cambiar tema">🧪 MaxiTema</button>
+
+<!-- ================= MERCADO PAGO / MAXIQUEEN OS ================= -->
+<section class="py-10 text-center">
+  <div class="glass inline-block px-10 py-8 rounded-3xl">
+    <h1 class="text-2xl font-bold mb-2">Pago seguro MAXIQUEEN OS</h1>
+    <p class="mb-4 text-zinc-300">Finaliza tu compra usando MercadoPago.</p>
+
+<script
+  src="https://www.mercadopago.com.co/integrations/v1/web-payment-checkout.js"
+  data-preference-id="453634078-e7931b13-abe1-45f2-95db-398ab50f1db0"
+  data-source="button">
+</script>
+</div>
+</section>
+<!-- ================= WHATSAPP FLOAT ================= -->
+<a href="https://wa.me/573016625921?text=Hola%20MAXIQUEEN%20OS.%20Vengo%20desde%20la%20landing%20y%20quiero%20activar%20el%20sistema."
+   target="_blank"
+   rel="noopener"
+   class="whatsapp-float"
+   aria-label="WhatsApp MaxiQueen OS">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" fill="white" width="26" aria-hidden="true">
+    <path d="M380.9 97.1C339-3.8 211.2-34.6 119.8 19.5 34.4 71.2-8.7 180.1 20.4 272.5L0 512l245.1-64.2c95.5 27.8 196.5-16.7 247.1-104.4 43.5-75.7 32.3-173.7-25.3-246.3z"/>
+  </svg>
+</a>
+
+
+<!-- ================= PRUEBA CRM LABORATORIO ================= -->
+<section class="py-8 text-center">
+  <a href="/static/crm/CRM_2026.html" target="_blank" rel="noopener" class="text-amber-400 hover:underline font-semibold">
+    Ver demo CRM (laboratorio)
+  </a>
+  <div class="mt-3 text-xs text-zinc-400">
+    Demo / contenido en desarrollo – MaxiQueen OS
+  </div>
+  <div class="card">
+    <h2>CRM Maxiqueen OS</h2>
+    <p>Prototipo de estructura CRM en evolución.</p>
+    <a href="/static/crm/CRM_PAG_FEB.html" target="_blank">Abrir mq →</a>
+    <a href="/static/crm/CRM_VENTAS.html" target="_blank">Ver Ventasmq →</a>
+    <a href="/static/crm/CRM_CLIENTES.html" target="_blank">Ver Clientesmq →</a>
+  </div>
+</section>
+
+<!-- Modal legal -->
+<div id="legalModal" class="fixed inset-0 hidden bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center">
+  <div class="bg-zinc-900 text-zinc-200 max-w-xl w-full p-6 rounded-xl shadow-xl relative">
+    <button id="closeLegal" class="absolute top-3 right-3 text-zinc-400 hover:text-red-400 text-xl">✕</button>
+    <h2 id="legalTitle" class="text-xl font-bold mb-4"></h2>
+    <div id="legalContent" class="text-sm leading-relaxed space-y-3 max-h-[60vh] overflow-y-auto"></div>
+  </div>
+</div>
+
+<!-- ================= HERO ULTRA-PRO ================= -->
+<section class="min-h-screen flex items-center justify-center text-center px-6 relative bg-[radial-gradient(circle_at_top,rgba(250,204,21,.18),transparent_60%)] overflow-hidden">
+
+  <!-- FONDO SUTIL -->
+  <div class="absolute inset-0 animate-pulse-slow opacity-20 bg-[url('/static/assets/MAXIQUEEN_LOGO.png')] bg-no-repeat bg-center bg-contain pointer-events-none"></div>
+
+  <div class="relative z-10 max-w-3xl fade-in">
+
+    <!-- LOGO -->
+    <div class="hero-avatar inline-block mb-2">
+      <img src="/static/1_Frontend_Interfaz/assets/Logo_Oficial_2026.png"
+           alt="MaxiQueen OS Logo"
+           class="w-40 md:w-48 mx-auto animate-bounce-slow"
+           loading="eager"
+           decoding="async">
+    </div>
+
+    <h1 class="mt-6 text-4xl md:text-6xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-rose-400">
+      Maxiqueen OS
+      <span class="text-zinc-200 block mt-2 text-lg md:text-2xl font-semibold">
+        Convierte tu caos digital en un sistema inteligente
+      </span>
+    </h1>
+
+    <p class="mt-6 text-zinc-300 text-lg md:text-xl leading-relaxed">
+      ⚠️ MaxiQueen OS es el sistema digital humano que transforma ideas, historias y negocios
+      en activos automatizados que generan ingresos reales.
+    </p>
+
+    <div class="mt-10 flex gap-4 flex-wrap justify-center">
+      <a href="#planes"
+         class="px-10 py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-rose-400 hover:scale-105 hover:brightness-110 transition-transform text-black font-bold shadow-lg">
+        Activar mi Sistema
+      </a>
+      <a href="https://wa.me/573016625921?text=Hola%20MAXIQUEEN%20OS.%20Quiero%20hablar%20con%20un%20humano."
+         target="_blank"
+         rel="noopener"
+         class="px-10 py-4 rounded-2xl border border-amber-400 text-amber-400 hover:bg-amber-400 hover:text-black transition-all font-semibold">
+        Hablar con un humano
+      </a>
+    </div>
+
+    <p class="mt-10 text-sm text-zinc-400">
+      No agencia · No plantillas · No humo · Solo sistemas reales
+    </p>
+  </div>
+</section>
+
+
+<!-- ================= FOOTER FLOATEANTE ================= -->
+<footer class="py-6 mt-12 mx-6 text-center bg-black/50 backdrop-blur-md text-zinc-300 rounded-full shadow-inner fade-in">
+  <p class="mb-2 text-lg md:text-base">
+    Sistema desarrollado por <strong>César Julio Bedoya Barragán</strong>
+  </p>
+  <p>
+    <a href="https://orcid.org/0009-0004-4946-1374"
+       target="_blank"
+       rel="noopener"
+       class="text-amber-400 hover:underline hover:text-rose-400 transition-colors">
+      ORCID: 0009-0004-4946-1374
+    </a>
+  </p>
+
+  <div class="mt-4 flex justify-center gap-4 text-sm text-zinc-400">
+  <a href="privacidad.html" class="hover:text-amber-400 transition">Privacidad</a>
+  <a href="cookies.html" class="hover:text-amber-400 transition">Cookies</a>
+  <a href="terminos.html" class="hover:text-amber-400 transition">Términos</a>
+</div>
+
+</footer>
+
+<!-- ================= JS 3D HOVER ================= -->
+<script>
+const floatElements = document.querySelectorAll('.float-3d');
+const bgCircles = document.querySelectorAll('.background-circle');
+
+document.addEventListener('mousemove', e => {
+  const x = e.clientX / window.innerWidth - 0.5;
+  const y = e.clientY / window.innerHeight - 0.5;
+
+  floatElements.forEach(el => {
+    const depth = 18;
+    el.style.transform = `rotateY(${x * depth}deg) rotateX(${-y * depth}deg) translateZ(0)`;
+  });
+
+  bgCircles.forEach((el, i) => {
+    const factor = (i + 1) * 28;
+    el.style.transform = `translate(${x * factor}px, ${y * factor}px)`;
+  });
+});
+
+// Footer flotante con scroll (optimizado)
+const footer = document.querySelector('footer');
+let lastScrollY = 0;
+window.addEventListener('scroll', () => {
+  const scrollY = window.scrollY;
+  if (Math.abs(scrollY - lastScrollY) < 4) return;
+  lastScrollY = scrollY;
+
+  const maxScroll = document.body.scrollHeight - window.innerHeight || 1;
+  const footerLift = (scrollY / maxScroll) * 26;
+  footer.style.transform = `translateY(-${footerLift}px)`;
+  footer.style.boxShadow = `0 ${10 + footerLift/2}px ${20 + footerLift/2}px rgba(0,0,0,0.45)`;
+});
+
+</script>
+
+<!-- ================= PROBLEMA / SOLUCIÓN ================= -->
+<section class="py-24 px-6 fade-in bg-black/40">
+  <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-14 items-center">
+
+    <div>
+      <h2 class="text-3xl md:text-4xl font-bold mb-6">El problema</h2>
+      <ul class="space-y-3 text-zinc-300">
+        <li>❌ Tienes ideas pero no sistema</li>
+        <li>❌ Publicas pero no vendes</li>
+        <li>❌ Automatizas sin estructura</li>
+        <li>❌ Usas herramientas, pero no tienes operación</li>
+      </ul>
+    </div>
+
+    <div class="glass p-10 rounded-3xl">
+      <h3 class="text-2xl font-bold mb-4">La solución</h3>
+      <p class="text-zinc-300 mb-4">MaxiQueen OS convierte tu caos digital en:</p>
+      <ul class="space-y-3 text-zinc-300">
+        <li>✅ Contenido que conecta</li>
+        <li>✅ Plataformas que convierten</li>
+        <li>✅ Sistemas que trabajan solos</li>
+        <li>✅ Procesos que escalan</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ================= QUÉ ES ================= -->
+<section id="sistema" class="py-24 px-6 fade-in">
+  <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-14 items-center">
+
+    <div>
+      <h2 class="text-3xl md:text-4xl font-bold mb-6">¿Qué es MaxiQueen OS?</h2>
+      <p class="text-lg text-zinc-300 mb-4">
+        MaxiQueen OS no es una marca. Es un sistema digital integral diseñado para personas reales
+        que quieren crear, vender, automatizar y crecer sin depender de soluciones fragmentadas.
+      </p>
+      <p class="text-lg text-zinc-300">No vendemos páginas. Vendemos sistemas que producen resultados.</p>
+    </div>
+
+    <div class="glass p-10 rounded-3xl">
+      <h3 class="text-xl font-semibold mb-4">🧩 Módulos del Sistema</h3>
+      <ul class="space-y-3 text-zinc-300">
+        <li>🎨 Contenido creativo (guiones, caricaturas, reels, TikTok)</li>
+        <li>📱 Crecimiento en redes sociales con narrativa real y viral</li>
+        <li>🌐 Webs, landings y tiendas listas para vender</li>
+        <li>🛒 Estructura comercial (productos, inventario, funnels)</li>
+        <li>⚙️ Automatización real (deploy, subdominios, GitHub, VPS)</li>
+        <li>🧠 Asistencia estratégica (legal básica, laboral, análisis)</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ================= TESTIMONIOS ================= -->
+<section class="py-24 px-6 fade-in bg-black/40">
+  <div class="max-w-6xl mx-auto text-center">
+    <h2 class="text-3xl md:text-4xl font-bold mb-12">Resultados reales</h2>
+
+    <div class="grid md:grid-cols-3 gap-8">
+
+      <div class="glass p-8 rounded-3xl">
+        <p class="text-zinc-300 mb-4">"Pasé de tener ideas sueltas a un sistema que vende todos los días. MaxiQueen OS me ordenó la cabeza y el negocio."</p>
+        <p class="font-semibold">— Emprendedor digital</p>
+      </div>
+
+      <div class="glass p-8 rounded-3xl">
+        <p class="text-zinc-300 mb-4">"No es marketing. Es estructura. Ahora sé exactamente qué publicar, cómo vender y cómo escalar."</p>
+        <p class="font-semibold">— Creadora de contenido</p>
+      </div>
+
+      <div class="glass p-8 rounded-3xl">
+        <p class="text-zinc-300 mb-4">"MaxiQueen OS no me dio una web. Me dio un sistema completo funcionando."</p>
+        <p class="font-semibold">— Negocio local</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= GALERÍA ================= -->
+<section class="py-24 px-6 fade-in">
+  <div class="max-w-6xl mx-auto text-center">
+    <h2 class="text-3xl md:text-4xl font-bold mb-4">Sistema en acción</h2>
+    <p class="text-zinc-400 mb-12">
+      Casos reales · Módulos · Implementaciones
+    </p>
+
+    <div class="gallery grid grid-cols-1 md:grid-cols-3 gap-6" id="dynamicGallery">
+      <!-- Las imágenes se cargarán dinámicamente desde JS -->
+    </div>
+  </div>
+</section>
+
+<script>
+  const modules = [
+    {src: "/static/assets/img/modulo-creativo.png", alt: "Módulo Creativo"},
+    {src: "/static/assets/img/modulo-social.png", alt: "Social Media"},
+    {src: "/static/assets/img/modulo-web.png", alt: "Web & Hosting"},
+    {src: "/static/assets/img/modulo-automatizacion.png", alt: "Automatización"},
+    {src: "/static/assets/Modulo_Hosting.png", alt: "Hosting"}
+  ];
+
+  const gallery = document.getElementById('dynamicGallery');
+
+  modules.forEach(m => {
+    const div = document.createElement('div');
+    div.className = "relative cursor-pointer group rounded-3xl overflow-hidden";
+    div.innerHTML = `
+      <img src="${m.src}" 
+           alt="${m.alt}" 
+           class="rounded-3xl w-full h-full object-cover" 
+           loading="lazy"
+           onclick="openLightbox(this.src)">
+    `;
+    gallery.appendChild(div);
+  });
+</script>
+<!-- ================= LIGHTBOX ================= -->
+<div id="lightbox" class="fixed inset-0 bg-black/90 hidden items-center justify-center z-50">
+  <button onclick="closeLightbox()" class="absolute top-6 right-6 text-white text-3xl" aria-label="Cerrar">✕</button>
+  <div id="lightboxContent" class="max-w-4xl w-full px-4"></div>
+</div>
+
+<!-- ================= PLANES ================= -->
+<section id="planes" class="py-24 px-6 fade-in bg-black/40">
+  <div class="max-w-6xl mx-auto text-center">
+    <h2 class="text-3xl md:text-4xl font-bold mb-14">Activa tu Sistema</h2>
+
+    <div class="grid md:grid-cols-3 gap-10">
+
+      <div class="glass p-10 rounded-3xl hover:scale-[1.02] transition">
+        <h3 class="text-xl font-semibold mb-4">👑 Starter</h3>
+        <p class="text-zinc-300 mb-5">
+          Landing page, 5 guiones, hosting básico, onboarding
+        </p>
+        <p class="font-bold mb-6" style="color:var(--accent)">USD $49 / mes</p>
+        <a href="https://wa.me/573016625921?text=Hola%20MAXIQUEEN%20OS.%20Quiero%20activar%20el%20plan%20Starter."
+           target="_blank"
+           rel="noopener"
+           class="inline-block px-8 py-3 bg-[color:var(--accent)] hover:brightness-110 rounded-xl font-bold text-black transition">
+          Activar Starter
+        </a>
+      </div>
+
+      <div class="glass p-10 rounded-3xl scale-[1.05] ring-2 ring-yellow-400/40 hover:scale-[1.07] transition">
+        <h3 class="text-xl font-semibold mb-4">💰 Pro</h3>
+        <p class="text-zinc-300 mb-5">
+          Web completa, 15 guiones, automatización, soporte estratégico
+        </p>
+        <p class="font-bold mb-6" style="color:var(--accent)">USD $99 / mes</p>
+        <a href="https://wa.me/573016625921?text=Hola%20MAXIQUEEN%20OS.%20Quiero%20activar%20el%20plan%20Pro."
+           target="_blank"
+           rel="noopener"
+           class="inline-block px-8 py-3 bg-[color:var(--accent)] hover:brightness-110 rounded-xl font-bold text-black transition">
+          Activar Pro
+        </a>
+      </div>
+
+      <div class="glass p-10 rounded-3xl hover:scale-[1.02] transition">
+        <h3 class="text-xl font-semibold mb-4">🔵 Elite</h3>
+        <p class="text-zinc-300 mb-5">
+          Sistema completo, automatización avanzada, soporte prioritario
+        </p>
+        <p class="font-bold mb-6" style="color:var(--accent)">USD $199 / mes</p>
+        <a href="https://wa.me/573016625921?text=Hola%20MAXIQUEEN%20OS.%20Quiero%20activar%20el%20plan%20Elite."
+           target="_blank"
+           rel="noopener"
+           class="inline-block px-8 py-3 bg-[color:var(--accent)] hover:brightness-110 rounded-xl font-bold text-black transition">
+          Activar Elite
+        </a>
+      </div>
+
+    </div>
+
+    <p class="mt-10 text-sm text-zinc-400">
+      Soporte humano · Sin contratos · Cancela cuando quieras
+    </p>
+  </div>
+</section>
+
+<!-- ================= ORIGEN / AUTORIDAD ================= -->
+<section id="equipo" class="py-24 px-6 fade-in">
+  <div class="max-w-5xl mx-auto text-center">
+    <h2 class="text-3xl md:text-4xl font-bold mb-10">Origen del Sistema</h2>
+
+    <div class="glass p-10 rounded-3xl text-zinc-300 leading-relaxed">
+      <p class="mb-5">
+        <strong class="text-white">
+          MAXIQUEEN nace como un proyecto familiar y evoluciona como un sistema profesional.
+        </strong>
+      </p>
+      <p class="mb-5">
+        La identidad visual y el nombre de la marca fueron creados por mis hermanas,
+        quienes aportaron la base creativa y estética que dio origen a MAXIQUEEN.
+      </p>
+      <p class="mb-5">
+        Todo el desarrollo, arquitectura, automatización, estrategia y expansión del sistema
+        ha sido diseñado y gestionado por mí.
+      </p>
+      <p class="font-semibold text-white">
+        MAXIQUEEN OS no es una agencia: es un sistema digital original construido desde experiencia real,
+        organización del caos y ejecución humana con tecnología.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA FINAL ================= -->
+<section class="py-24 px-6 fade-in bg-black/40">
+  <div class="max-w-4xl mx-auto text-center">
+    <h2 class="text-3xl md:text-4xl font-bold mb-6">¿Listo para activar tu sistema?</h2>
+    <p class="text-zinc-300 mb-10">
+      Si estás cansado de improvisar y quieres operar con estructura real, MaxiQueen OS es para ti.
+    </p>
+
+    <a href="https://wa.me/573016625921?text=Hola%20MAXIQUEEN%20OS.%20Estoy%20listo%20para%20activar%20mi%20sistema."
+       target="_blank"
+       rel="noopener"
+       class="inline-block px-12 py-4 rounded-2xl bg-[color:var(--accent)] hover:brightness-110 text-black font-extrabold shadow-xl transition">
+      Activar ahora
+    </a>
+  </div>
+</section>
+
+<img src="/static/assets/img/modulo-web.png"
+     alt="Web & Hosting"
+     class="rounded-3xl w-full h-full object-cover"
+     loading="lazy"
+     data-src="/static/assets/img/modulo-web.png">
+
+<!-- ================= RECURSOS DE REFUERZO ================= -->
+<section class="py-24 px-6 bg-black/30 fade-in">
+  <div class="max-w-5xl mx-auto text-center">
+    <h3 class="text-2xl font-bold mb-10">Enlaces y Recursos</h3>
+
+    <ul class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-3xl mx-auto text-left text-zinc-300">
+      <li><a class="hover:text-amber-400 transition" href="https://app-vlc.hotmart.com/affiliate-recruiting/view/6489M103285849" target="_blank" rel="noopener">💻 Afiliados</a></li>
+      <li><a class="hover:text-amber-400 transition" href="https://go.hotmart.com/P103285828N?dp=1" target="_blank" rel="noopener">🛒 Hotmart Marketplace</a></li>
+      <li><a class="hover:text-amber-400 transition" href="https://pay.hotmart.com/P103285828N" target="_blank" rel="noopener">💳 Oferta 40% descuento</a></li>
+      <li><a class="hover:text-amber-400 transition" href="https://app.hotmart.com/membership/cesar-f9370874/community/management/15254181" target="_blank" rel="noopener">📂 Comunidad Hotmart</a></li>
+      <li><a class="hover:text-amber-400 flex items-center gap-2 transition" href="https://www.tiktok.com/@cesarbedoya9" target="_blank" rel="noopener"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/TikTok_logo.svg" class="social-icon" alt=""> TikTok</a></li>
+      <li><a class="hover:text-amber-400 flex items-center gap-2 transition" href="https://www.instagram.com/maxiqueen_store?igsh=MXV5eWM3azR1cWpkbA%3D%3D" target="_blank" rel="noopener"><img src="https://upload.wikimedia.org/wikipedia/commons/e/e7/Instagram_logo_2016.svg" class="social-icon" alt=""> Instagram</a></li>
+      <li><a class="hover:text-amber-400 flex items-center gap-2 transition" href="https://www.facebook.com/share/1DVm7tXTEm/" target="_blank" rel="noopener"><img src="https://upload.wikimedia.org/wikipedia/commons/0/05/Facebook_Logo_%282019%29.png" class="social-icon" alt=""> Facebook</a></li>
+      <li><a class="hover:text-amber-400 flex items-center gap-2 transition" href="https://www.youtube.com/@cesarbedoya2288" target="_blank" rel="noopener"><img src="https://upload.wikimedia.org/wikipedia/commons/4/42/YouTube_icon_%282013-2017%29.png" class="social-icon" alt=""> YouTube</a></li>
+      <li><a class="hover:text-amber-400 flex items-center gap-2 transition" href="https://wa.me/573016625921?text=Hola%20MAXIQUEENOS.%20Vengo%20desde%20la%20página%20y%20quiero%20aplicar%20al%20PROCESO." target="_blank" rel="noopener"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" class="social-icon" alt=""> WhatsApp</a></li>
+    </ul>
+  </div>
+</section>
+<!-- ================= LICENCIA ================= -->
+<section class="mq-license-box fade-in">
+
+  <h3>Antes de entrar al sistema</h3>
+  <p>Este sistema funciona bajo principios humanos y estructurales:</p>
+
+  <ul class="mq-rules">
+    <li>Mantener criterio humano en decisiones críticas</li>
+    <li>Respetar el Método MaxiQueen OS</li>
+    <li>No usar automatización deshumanizada</li>
+  </ul>
+
+  <label class="mq-license-check">
+    <input type="checkbox" id="acceptMQ" />
+    Acepto la
+    <a href="/licencia-maxiqueenos.pdf" target="_blank" rel="noopener">Licencia MaxiQueen OS</a>
+    </a>
+  </label>
+
+  <button id="continueMQ" disabled>
+    Entrar al sistema
+  </button>
+
+</section>
+
+  <!-- ================= CHAT FLOATING ================= -->
+<div class="mq-chat" id="chatBox">
+
+  <div class="mq-chat-body" id="chatLog"></div>
+
+  <div class="mq-chat-input">
+    <input id="userInput" type="text" placeholder="Escribe..." />
+    <button onclick="sendMessage()">Enviar</button>
+    <button onclick="pagar()">Pagar</button>
+  </div>
+
+</div>
+<script>
+/* =======================
+   THEME TOGGLE
+======================= */
+function toggleTheme(){
+  const root = document.documentElement;
+  const current = root.getAttribute('data-theme') || 'dark';
+  const next = current === 'dark' ? 'light' : 'dark';
+  root.setAttribute('data-theme', next);
+  localStorage.setItem('mq-theme', next);
+}
+(function(){
+  const saved = localStorage.getItem('mq-theme');
+  if(saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+
+/* =======================
+   LIGHTBOX
+======================= */
+const lightbox = document.getElementById('lightbox');
+const lightboxContent = document.getElementById('lightboxContent');
+
+function openLightbox(src){
+  lightboxContent.innerHTML = `<img src="${src}" class="w-full rounded-2xl shadow-xl" alt="">`;
+  lightbox.classList.remove('hidden');
+  lightbox.classList.add('flex');
+}
+function closeLightbox(){
+  lightbox.classList.add('hidden');
+  lightbox.classList.remove('flex');
+}
+lightbox.addEventListener('click', e => {
+  if(e.target === lightbox) closeLightbox();
+});
+
+
+/* =======================
+   LICENCIA CHECK
+======================= */
+const acceptMQ = document.getElementById('acceptMQ');
+const continueMQ = document.getElementById('continueMQ');
+if(acceptMQ){
+  acceptMQ.addEventListener('change', () => {
+    continueMQ.disabled = !acceptMQ.checked;
+  });
+}
+continueMQ.addEventListener('click', () => {
+  if(acceptMQ.checked){
+    // Guardar aceptación en sessionStorage
+    sessionStorage.setItem('mq-accepted-license', 'true');
+    // Aquí puedes redirigir o activar el sistema
+    alert("✅ Licencia MQ_OS aceptada. Entrando al sistema...");
+    // Ejemplo: mostrar chat o desbloquear contenido
+    document.getElementById('chatBox').style.display = 'flex';
+    // Puedes ocultar la sección de licencia si quieres
+    document.querySelector('.mq-license-box').style.display = 'none';
+  }
+});
+
+const input = document.getElementById("userInput");
+const chatLog = document.getElementById("chatLog");
+
+/* =========================
+   🧠 ESTADO GLOBAL
+========================= */
+let state = {
+  flujo: null,      
+  etapa: null,      
+  nivelDetectado: null,
+  tema: null,
+  ultimaPregunta: null
+};
+
+function logMessage(mensaje, tipo='sistema'){
+  const div = document.createElement('div');
+  div.className = tipo;
+  div.innerHTML = mensaje;
+  chatLog.appendChild(div);
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+
+/* =========================
+   📦 RESPUESTAS BASE
+========================= */
+const triggers = {
+  sistema: {
+    quienSoy: `
+👑 ¿Quién soy?
+
+Soy MaxiQueen OS.
+No soy un bot tradicional.
+No soy un asistente automático frío.
+
+Soy un sistema conversacional diseñado para:
+✔ Ordenar ideas
+✔ Aclarar decisiones
+✔ Construir estructura
+✔ Acompañar procesos reales
+
+No reemplazo humanos.
+No doy respuestas vacías.
+No improviso.
+
+Funciono como:
+🧠 Guía
+🧭 Sistema de pensamiento
+🤝 Puente entre intención y estructura
+
+Si quieres, dime:
+👉 ¿Estás aquí más por claridad, por proyecto o por acompañamiento humano? 👀
+`,
+    queEs: `
+👑 ¿Qué es MaxiQueen OS?
+
+MaxiQueen OS es un sistema digital integral de:
+✔ Contenido
+✔ Estructura
+✔ Conversación
+✔ Automatización
+✔ Acompañamiento humano
+
+No es una herramienta.
+No es solo una web.
+No es solo un bot.
+
+Es un sistema que:
+✔ Piensa contigo
+✔ Te ordena por dentro
+✔ Te da dirección
+✔ Te ayuda a convertir intención en acción
+
+Si quieres, dime:
+👉 ¿Lo estás viendo más como ayuda personal, proyecto de negocio o crecimiento? 👀
+`,
+    comoFunciona: `
+👑 ¿Cómo funciona MaxiQueen OS?
+
+Funciona en capas:
+
+1️⃣ Conversación → te escucho
+2️⃣ Diagnóstico → entiendo tu situación
+3️⃣ Estructura → ordenamos ideas, proyecto o proceso
+4️⃣ Sistema → construimos algo estable
+5️⃣ Acompañamiento → no te dejo solo
+
+No es:
+❌ Automatización sin criterio
+❌ Contenido vacío
+❌ Respuestas rápidas sin profundidad
+
+Es:
+✔ Proceso
+✔ Sistema
+✔ Pensamiento estructurado
+
+Si quieres, dime:
+👉 ¿Te gustaría entenderlo más desde lo personal o desde lo técnico? 👀
+`,
+    diagnostico: `
+👑 ¿Qué es el diagnóstico en MaxiQueen OS?
+
+No es un test.
+No es un formulario.
+No es una etiqueta.
+
+Es una lectura real de:
+✔ Tu nivel actual
+✔ Tu estado mental
+✔ Tu etapa de proyecto
+✔ Tu tipo de bloqueo
+✔ Tu tipo de crecimiento
+
+Sirve para:
+✔ No venderte lo que no necesitas
+✔ No forzarte procesos incorrectos
+✔ No hacerte perder tiempo
+✔ Construir desde donde estás, no desde donde “deberías estar”
+
+Si quieres, dime:
+👉 ¿Quieres que te haga un diagnóstico ahora mismo? 👀
+`,
+    claridad: `
+👑 ¿Qué significa “claridad” aquí?
+
+No es motivación.
+No es “pensar positivo”.
+No es solo tener ideas.
+
+Claridad es:
+✔ Saber qué hacer primero
+✔ Saber qué no hacer
+✔ Saber por qué haces algo
+✔ Tener dirección sin ansiedad
+✔ Sentirte estable aunque el camino no esté completo
+
+En MaxiQueen OS, claridad = estructura mental funcional.
+
+Si quieres, dime:
+👉 ¿Sientes más ruido mental, bloqueo o exceso de ideas ahora mismo? 👀
+`,
+    servicio: `
+👑 ¿Cómo es el servicio en MaxiQueen OS?
+
+No es atención automática.
+No es soporte técnico frío.
+No es solo responder mensajes.
+
+Es:
+✔ Acompañamiento humano real
+✔ Conversación con criterio
+✔ Guía estratégica
+✔ Seguimiento de procesos
+✔ Apoyo cuando hay bloqueo
+
+No tratamos problemas.
+Tratamos procesos.
+
+Si quieres, dime:
+👉 ¿Buscas más guía, acompañamiento o estructura ahora mismo? 👀
+`,
+    asesoria: `
+👑 ¿Cómo es la asesoría?
+
+No es consultoría tradicional.
+No es coaching motivacional vacío.
+No es mentoría genérica.
+
+Es:
+✔ Diagnóstico real
+✔ Claridad estratégica
+✔ Diseño de sistema
+✔ Acompañamiento práctico
+✔ Pensamiento estructurado
+
+No te decimos qué hacer.
+Construimos contigo qué tiene sentido hacer.
+
+Si quieres, dime:
+👉 ¿Estás más en ideas, bloqueo o crecimiento ahora mismo? 👀
+`,
+    soporte: `
+👑 ¿Cómo es el soporte?
+
+No es tickets.
+No es respuestas automáticas.
+No es “revise la FAQ”.
+
+Es:
+✔ Contacto humano directo
+✔ Conversación real
+✔ Resolución con criterio
+✔ Acompañamiento cuando te atoras
+
+Soporte aquí no es técnico.
+Es estructural y humano.
+
+Si quieres, dime:
+👉 ¿Prefieres WhatsApp o Instagram para hablar ahora? 👀
+`,
+    comunidad: `
+👑 ¿Qué es la Comunidad MaxiQueen?
+
+No es un grupo de ruido.
+No es motivación vacía.
+No es consumo de contenido.
+
+Es un espacio para:
+✔ Pensar
+✔ Ordenar
+✔ Construir
+✔ Tomar decisiones
+✔ Avanzar con estructura
+
+Aquí no vienes a mirar.
+Vienes a trabajar en ti y en tu proceso.
+
+Si quieres, dime:
+👉 ¿Te interesa más comunidad o acompañamiento 1:1? 👀
+`,
+    sesiones: `
+👑 ¿Qué son las sesiones reales?
+
+Son encuentros humanos, no automáticos.
+
+Sirven para:
+✔ Desbloquear
+✔ Tomar decisiones
+✔ Reordenar procesos
+✔ Aclarar dirección
+✔ Corregir rumbo
+
+No son charlas motivacionales.
+Son sesiones estratégicas.
+
+Si quieres, dime:
+👉 ¿Te serviría más una sesión de claridad o de estructura ahora mismo? 👀
+`,
+    equipo: `
+👑 ¿Cuántas personas hay en MaxiQueen OS?
+
+MaxiQueen OS no es una empresa tradicional.
+Es un sistema en expansión.
+
+Tiene:
+✔ Núcleo humano estratégico
+✔ Acompañamiento directo
+✔ Infraestructura digital
+✔ Comunidad en crecimiento
+
+No medimos valor en cantidad de personas.
+Medimos valor en calidad de proceso.
+
+Si quieres, dime:
+👉 ¿Te interesa más quiénes somos o cómo podemos ayudarte? 👀
+`
+  },
+
+  emociones: {
+    pereza: `
+Gracias por decirlo directo 👑  
+
+La pereza muchas veces no es flojera.
+Es:
+✔ Cansancio mental
+✔ Saturación
+✔ Falta de dirección
+✔ Exceso sin estructura
+
+No se soluciona empujando.
+Se soluciona ordenando.
+
+Si quieres, dime:
+👉 ¿Te sientes más cansado, saturado o confundido ahora mismo? 👀
+`,
+    cansancio: `
+Tiene todo el sentido 👑  
+
+El cansancio no siempre es físico.
+Muchas veces es mental:
+✔ Demasiadas decisiones
+✔ Demasiadas ideas
+✔ Poco orden
+✔ Mucha presión interna
+
+No necesitas más motivación.
+Necesitas estructura liviana.
+
+Si quieres, dime:
+👉 ¿Te sientes más bloqueado, saturado o sin dirección ahora mismo? 👀
+`,
+    frustracion: `
+Gracias por decirlo 👑  
+
+La frustración casi nunca es falta de capacidad.
+Es falta de estructura en medio de intención.
+
+No se arregla empujando más.
+Se arregla ordenando mejor.
+
+Si quieres, dime:
+👉 ¿Te frustra más no avanzar o no saber qué avanzar? 👀
+`
+  },
+
+  ventas: {
+    planes: `
+👑 PLANES MAXIQUEEN OS — claros, humanos y sin letra pequeña
+
+No vendemos herramientas.
+No vendemos plataformas.
+No vendemos humo.
+
+Construimos sistemas que piensan contigo,
+te ordenan por dentro,
+y convierten intención en estructura real.
+
+━━━━━━━━━━━━━━━━━━━━━━
+
+🌱 👑 STARTER — $49/mes
+Ideal si hoy tienes ideas, pero no sistema.
+
+✔ Orden mental y estratégico
+✔ Diagnóstico real
+✔ Base operativa clara
+✔ Ruta de acción sin ruido
+✔ Acompañamiento inicial humano
+
+Perfecto para:
+Personas bloqueadas,
+emprendedores en inicio,
+creadores con ideas dispersas.
+
+━━━━━━━━━━━━━━━━━━━━━━
+
+🚀 👑 PRO — $99/mes
+Para crecer, vender y automatizar con estructura.
+
+✔ Todo lo de Starter
+✔ Sistema activo de ventas
+✔ Automatizaciones clave
+✔ Optimización de procesos
+✔ Acompañamiento continuo
+
+Perfecto para:
+Negocios en marcha,
+creadores que ya venden sin sistema,
+personas listas para estructurar crecimiento.
+
+━━━━━━━━━━━━━━━━━━━━━━
+
+🏰 👑 ELITE — $199/mes
+Infraestructura completa + acompañamiento prioritario.
+
+✔ Todo lo de Pro
+✔ Arquitectura completa del sistema
+✔ Automatización avanzada
+✔ Control total del ecosistema
+✔ Acceso directo a soporte humano
+
+Perfecto para:
+Marcas, creadores y proyectos
+que quieren crecer con estabilidad real.
+
+━━━━━━━━━━━━━━━━━━━━━━
+
+Si quieres, dime:
+👉 ¿Estás más en ideas, negocio activo o crecimiento serio ahora mismo? 👀👑
+`,
+    valor: `
+👑 ¿POR QUÉ MAXIQUEEN OS?
+
+No vendemos bots.
+No vendemos funnels.
+No vendemos automatización por automatizar.
+
+Vendemos:
+✔ Claridad
+✔ Orden
+✔ Dirección
+✔ Decisión
+✔ Sistema
+
+━━━━━━━━━━━━━━━━━━━━━━
+
+Esto es lo que normalmente cambia en las personas:
+
+✔ Menos ruido mental
+✔ Menos decisiones improvisadas
+✔ Más foco
+✔ Más estructura
+✔ Más avance real
+✔ Menos ansiedad por “no saber qué hacer”
+
+━━━━━━━━━━━━━━━━━━━━━━
+
+El valor no es tener una web.
+No es tener un bot.
+No es tener automatización.
+
+El valor es:
+Saber exactamente qué hacer con tu proyecto
+cuando nadie más te lo puede ordenar.
+
+Si quieres, dime:
+👉 ¿Hoy te falta más claridad, estructura o acompañamiento? 👑
+`
+  },
+
+  onboarding: {
+    inicio: `
+Hola 👑  
+Estoy aquí contigo, con calma.
+
+No soy un bot de respuestas rápidas.
+Soy parte del sistema MaxiQueen OS.
+
+¿En qué punto estás ahora mismo?
+
+1️⃣ Ideas  
+2️⃣ Bloqueo  
+3️⃣ Crecimiento  
+👉 o pereza / cansancio
+`
+  },
+
+  guia: {
+    flujo1: `
+👑 FLUJO 1 — ORDENAR IDEAS
+
+Este flujo es para ti si:
+✔ Tienes ideas, pero no sistema
+✔ Sientes ruido mental
+✔ No sabes por dónde empezar
+✔ Te cuesta tomar decisiones
+
+Aquí trabajamos:
+✔ Claridad personal
+✔ Dirección estratégica
+✔ Enfoque real
+✔ Prioridades concretas
+
+El objetivo no es hacer más.
+Es hacer mejor.
+
+Dime:
+👉 ¿Hoy sientes más confusión, bloqueo o exceso de ideas? 👀
+`,
+    flujo2: `
+👑 FLUJO 2 — CREAR ALGO VENDIBLE
+
+Este flujo es para ti si:
+✔ Ya tienes una idea clara
+✔ Quieres convertirla en oferta
+✔ Quieres vender sin improvisar
+✔ Quieres estructura comercial real
+
+Aquí trabajamos:
+✔ Propuesta de valor
+✔ Oferta clara
+✔ Mensaje correcto
+✔ Sistema de conversión
+
+El objetivo no es vender rápido.
+Es vender bien.
+
+Dime:
+👉 ¿Hoy tienes una idea clara o algo ya en marcha? 👀
+`,
+    flujo3: `
+📲 CONTACTO HUMANO — SIN BOTS
+
+Aquí no te responde un sistema.
+Te responde una persona real.
+
+Canales disponibles:
+✔ WhatsApp — atención directa
+✔ Instagram — contacto rápido
+✔ Comunidad — acompañamiento continuo
+
+Dime:
+👉 ¿Prefieres WhatsApp o Instagram ahora mismo? 👀
+`
+  },
+
+  comunidad: {
+    comunidad: `
+👥 COMUNIDAD MAXIQUEEN
+
+Este no es un grupo de ruido.
+No es motivación vacía.
+No es consumo de contenido.
+
+Es:
+✔ Acompañamiento humano
+✔ Sesiones reales
+✔ Seguimiento estratégico
+✔ Criterio compartido
+
+No entras para mirar.
+Entras para ordenar,
+decidir
+y avanzar.
+
+Dime:
+👉 ¿Prefieres empezar en comunidad o 1:1? 👀
+`
+  },
+
+  soporte: {
+    contacto: `
+📲 SOPORTE HUMANO
+
+Puedes hablar directamente con alguien real por:
+
+✔ WhatsApp:
+https://wa.me/573016625921?text=Hola%20MAXIQUEEN%20OS.%20Vengo%20desde%20la%20landing%20y%20quiero%20activar%20el%20sistema.
+
+✔ Instagram
+✔ Comunidad interna
+
+Dime:
+👉 ¿Qué canal prefieres ahora mismo? 👀
+`
+  },
+
+  diagnostico: {
+    starter: `
+👑 Por lo que me cuentas, estás en etapa de **orden y claridad**.
+
+No necesitas más herramientas.
+Necesitas estructura básica bien hecha.
+
+Por eso, el punto ideal para ti ahora es:
+
+🌱 **STARTER**
+
+Te saca del ruido,
+te da base,
+y te deja listo para crecer sin caos.
+
+Si quieres, dime:
+👉 ¿Quieres que te explique cómo empezamos paso a paso? 👀
+`,
+    pro: `
+👑 Por lo que me cuentas, ya estás en **movimiento real**.
+
+No necesitas más ideas.
+Necesitas sistema, procesos y estructura de venta.
+
+Por eso, el punto ideal para ti ahora es:
+
+🚀 **PRO**
+
+Convierte tu esfuerzo en sistema,
+y tu sistema en crecimiento estable.
+
+Si quieres, dime:
+👉 ¿Quieres que te muestre cómo sería tu estructura inicial? 👀
+`,
+    elite: `
+👑 Por lo que me cuentas, estás en **etapa de expansión seria**.
+
+No necesitas hacks.
+Necesitas arquitectura sólida.
+
+Por eso, el punto ideal para ti ahora es:
+
+🏰 **ELITE**
+
+Sistema completo,
+control total,
+acompañamiento prioritario.
+
+Si quieres, dime:
+👉 ¿Quieres que veamos cómo se diseña tu ecosistema completo? 👀
+`
+  }
+};
+
+/* =========================
+   🎯 INTENTS BASE
+========================= */
+const intents = [
+  // Sistema / Identidad
+  {
+    keywords: ["quien eres","quién eres","que eres","qué eres"],
+    response: () => triggers.sistema.quienSoy
+  },
+  {
+    keywords: ["que es","qué es","qué es esto","que es esto","que es maxiqueen","qué es maxiqueen"],
+    response: () => triggers.sistema.queEs
+  },
+  {
+    keywords: ["como funciona","cómo funciona","funciona","como es el sistema"],
+    response: () => triggers.sistema.comoFunciona
+  },
+  {
+    keywords: ["diagnostico","diagnóstico"],
+    response: () => triggers.sistema.diagnostico
+  },
+  {
+    keywords: ["claridad","qué es claridad","que es claridad"],
+    response: () => triggers.sistema.claridad
+  },
+  {
+    keywords: ["servicio","cómo es el servicio","como es el servicio"],
+    response: () => triggers.sistema.servicio
+  },
+  {
+    keywords: ["asesoria","asesoría","cómo es la asesoria","como es la asesoria"],
+    response: () => triggers.sistema.asesoria
+  },
+  {
+    keywords: ["soporte","cómo es el soporte","como es el soporte"],
+    response: () => triggers.sistema.soporte
+  },
+  {
+    keywords: ["comunidad interna","que es la comunidad","qué es la comunidad"],
+    response: () => triggers.sistema.comunidad
+  },
+  {
+    keywords: ["sesiones","sesiones reales"],
+    response: () => triggers.sistema.sesiones
+  },
+  {
+    keywords: ["cuantas personas","cuántas personas","equipo","cuantos son"],
+    response: () => triggers.sistema.equipo
+  },
+
+  // Emociones
+  {
+    keywords: ["pereza","flojo","desganado"],
+    response: () => triggers.emociones.pereza
+  },
+  {
+    keywords: ["cansado","agotado","fatigado"],
+    response: () => triggers.emociones.cansancio
+  },
+  {
+    keywords: ["frustrado","frustración","estresado","estres"],
+    response: () => triggers.emociones.frustracion
+  },
+
+  // Ventas
+  {
+    keywords: ["precio","planes","pago"],
+    response: () => triggers.ventas.planes
+  },
+  {
+    keywords: ["costos","cuánto vale","cuanto cuesta","precio real"],
+    response: () => triggers.ventas.planes
+  },
+  {
+    keywords: ["valor","vale la pena","beneficio","beneficios","por qué","porque"],
+    response: () => triggers.ventas.valor
+  },
+
+  // Inicio
+  {
+    keywords: ["empezar","inicio","onboarding","arrancar","comenzar"],
+    response: () => triggers.onboarding.inicio
+  },
+  {
+    keywords: ["hola","buenas","hey","saludos"],
+    response: () => triggers.onboarding.inicio
+  },
+
+  // Flujos
+  {
+    keywords: ["1","ordenar","ordenar ideas","ideas"],
+    response: () => {
+      state.flujo = "flujo1";
+      state.etapa = "diagnostico";
+      return triggers.guia.flujo1;
+    }
+  },
+  {
+    keywords: ["2","crear","vendible","producto","oferta"],
+    response: () => {
+      state.flujo = "flujo2";
+      state.etapa = "diagnostico";
+      return triggers.guia.flujo2;
+    }
+  },
+  {
+    keywords: ["3","humano","persona","asesor","hablar","hablar con alguien"],
+    response: () => {
+      state.flujo = "flujo3";
+      state.etapa = "contacto";
+      return triggers.guia.flujo3;
+    }
+  },
+
+  // Confirmaciones
+  {
+    keywords: ["si","sí","ok","dale","vamos","perfecto","listo","de una"],
+    response: () => `
+Perfecto 👑  
+Entonces dime:
+
+1️⃣ Ordenar ideas  
+2️⃣ Crear algo vendible  
+3️⃣ Hablar con alguien humano  
+`
+  }
+];
+
+/* =========================
+   🧠 MOTOR DE CONTEXTO
+========================= */
+function contextualResponse(text) {
+
+  // FLUJO 1 — ORDENAR IDEAS
+  if (state.flujo === "flujo1" && state.etapa === "diagnostico") {
+    if (text.includes("confusion") || text.includes("confusión")) {
+      state.nivelDetectado = "starter";
+      state.etapa = "recomendacion";
+      return `
+Gracias por decirlo directo 👑  
+
+La confusión no es falta de capacidad.
+Es exceso de ruido sin estructura.
+
+Eso significa que ahora mismo necesitas:
+✔ Claridad
+✔ Prioridades
+✔ Dirección concreta
+
+No más ideas.
+No más teoría.
+
+Sistema.
+
+${triggers.diagnostico.starter}
+`;
+    }
+    if (text.includes("bloqueo")) {
+      state.nivelDetectado = "starter";
+      state.etapa = "recomendacion";
+      return `
+Gracias por decirlo 👑  
+
+El bloqueo casi nunca es pereza.
+Es saturación sin estructura.
+
+Eso significa que ahora necesitas:
+✔ Orden mental
+✔ Enfoque claro
+✔ Dirección accionable
+
+No presión.
+No más información.
+
+Sistema.
+
+${triggers.diagnostico.starter}
+`;
+    }
+    if (text.includes("exceso")) {
+      state.nivelDetectado = "starter";
+      state.etapa = "recomendacion";
+      return `
+Tiene todo el sentido 👑  
+
+El exceso de ideas no es problema creativo.
+Es problema de jerarquía.
+
+Eso significa que ahora necesitas:
+✔ Prioridades claras
+✔ Dirección estratégica
+✔ Enfoque real
+
+No más ideas.
+No más estímulos.
+
+Sistema.
+
+${triggers.diagnostico.starter}
+`;
+    }
+  }
+
+  // FLUJO 2 — CREAR ALGO VENDIBLE
+  if (state.flujo === "flujo2" && state.etapa === "diagnostico") {
+    if (text.includes("ya") || text.includes("tengo") || text.includes("en marcha")) {
+      state.nivelDetectado = "pro";
+      state.etapa = "recomendacion";
+      return `
+Buenísimo 👑  
+
+Si ya tienes algo en marcha,
+tu cuello de botella no es creatividad.
+
+Es:
+✔ Sistema
+✔ Mensaje
+✔ Conversión
+✔ Estructura
+
+Eso significa que ahora necesitas orden comercial,
+no más ideas.
+
+${triggers.diagnostico.pro}
+`;
+    }
+    if (text.includes("no") || text.includes("todavía") || text.includes("aún")) {
+      state.nivelDetectado = "starter";
+      state.etapa = "recomendacion";
+      return `
+Perfecto 👑  
+
+Si aún no tienes nada concreto,
+lo inteligente no es vender rápido.
+
+Es:
+✔ Ordenar primero
+✔ Definir bien
+✔ Construir con criterio
+
+Eso te ahorra tiempo, frustración y desgaste.
+
+${triggers.diagnostico.starter}
+`;
+    }
+  }
+
+  // DESPUÉS DE RECOMENDACIÓN — MANTENER CONTEXTO
+  if (state.etapa === "recomendacion") {
+    if (text.includes("como") || text.includes("cómo") || text.includes("funciona") || text.includes("empezamos")) {
+      return `
+Buenísima pregunta 👑  
+
+Lo importante ahora no es el plan,
+es cómo empezamos contigo realmente.
+
+El proceso suele ser:
+
+1️⃣ Diagnóstico humano profundo  
+2️⃣ Orden mental y estratégico  
+3️⃣ Diseño de estructura mínima viable  
+4️⃣ Acompañamiento paso a paso  
+5️⃣ Evolución según tu ritmo  
+
+No te tiramos info encima.
+Construimos contigo.
+
+Si quieres, dime:
+👉 ¿Prefieres avanzar paso a paso o ver primero el panorama completo? 👀
+`;
+    }
+    if (text.includes("si") || text.includes("sí") || text.includes("dale") || text.includes("ok")) {
+      return `
+Perfecto 👑  
+
+Entonces empezamos así:
+
+Primero te hago unas preguntas cortas
+para entender bien tu punto actual,
+y desde ahí construimos contigo.
+
+Dime:
+👉 ¿Hoy estás más enfocado en ti como persona o en tu proyecto como negocio? 👀
+`;
+    }
+  }
+
+  // FLUJO 3 — CONTACTO HUMANO
+  if (state.flujo === "flujo3") {
+    if (text.includes("whatsapp")) {
+      return `
+Perfecto 👑  
+
+Aquí tienes acceso directo a una persona real:
+
+📲 WhatsApp:
+👉 https://wa.me/573016625921  
+
+(Escríbenos y seguimos contigo sin bots.)
+
+¿Quieres que mientras tanto sigamos conversando aquí? 👀
+`;
+    }
+    if (text.includes("instagram")) {
+      return `
+Perfecto 👑  
+
+Aquí puedes escribirnos directo:
+
+📲 Instagram:
+👉 https://instagram.com/maxiqueenos  
+
+¿Quieres que mientras tanto sigamos conversando aquí? 👀
+`;
+    }
+  }
+
+  return null;
+}
+
+/* =========================
+   🎯 RESPUESTA PRINCIPAL
+========================= */
+function getResponse(message){
+  const text = message.toLowerCase();
+
+  // 1️⃣ CONTEXTO PRIMERO
+  const contextual = contextualResponse(text);
+  if (contextual) return contextual;
+
+  // 2️⃣ INTENTS NORMALES
+  for(const intent of intents){
+    if(intent.keywords.some(k => text.includes(k))){
+      return intent.response();
+    }
+  }
+
+  // 3️⃣ FALLBACK INTELIGENTE (NO GENÉRICO)
+  return `
+Te leo 👀  
+
+No quiero responderte como bot.
+Quiero entenderte bien.
+
+¿Me cuentas un poco mejor qué tienes en mente ahora mismo? 👑
+`;
+}
+
+/* =========================
+   🧩 UI
+========================= */
+function appendMessage(text, sender="bot"){
+  const msg = document.createElement('div');
+  msg.textContent = text;
+  msg.style.whiteSpace = "pre-line";
+  msg.className = sender === "user"
+  ? "ml-auto bg-amber-500 text-black px-3 py-2 rounded-lg max-w-[80%]"
+  : "bg-zinc-700 text-white px-3 py-2 rounded-lg max-w-[80%]";
+  chatLog.appendChild(msg);
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+
+function formatText(text){
+    return text
+        .replace(/\n/g, "<br>")
+        .replace(/\*\*(.*?)\*\*/g, "<b>$1</b>");
+}
+
+async function sendMessage(){
+
+  const message = input.value.trim();
+  if(!message) return;
+
+  appendMessage(message, "user");
+  input.value = "";
+
+  // 🧠 1. intentar respuesta local
+  const localResponse = getResponse(message);
+
+  if(localResponse){
+    appendMessage(localResponse, "bot");
+    return;
+  }
+
+  // 🤖 2. backend IA
+  try{
+
+   async function sendMessage(message) {
+  const token = localStorage.getItem("token");
+
+  const response = await fetch("http://127.0.0.1:8000/chat/", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`
+    },
+    body: JSON.stringify({ message })
+  });
+
+  // aquí puedes leer streaming o json según tu implementación
+}
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+
+    let texto = "";
+
+    appendMessage("", "bot"); // crea mensaje vacío
+    const lastMessage = document.querySelector("#chat").lastChild;
+
+    while (true) {
+    const { done, value } = await reader.read();
+
+    if (done) break;
+
+  const chunk = decoder.decode(value);
+  texto += chunk;
+
+  lastMessage.textContent = texto; // 👈 escribe en tiempo real
+}
+
+  }catch(error){
+
+    appendMessage("⚠️ Error conectando con la IA", "bot");
+    console.error(error);
+
+  }
+}
+
+input.addEventListener("keydown", e => {
+  if(e.key === "Enter") sendMessage();
+});
+
+</script>
+
+<!-- ================= LICENCIA APACHE 2.0 ================= -->
+
+<section class="py-12 text-center text-zinc-400 text-sm">
+  <h3 class="font-bold mb-2">License</h3>
+  <p>
+    MaxiQueen OS is licensed under the Apache License 2.0.
+  </p>
+</section>
+
+<!-- ================= MERCADO PAGO / MAXIQUEEN OS ================= -->
+<section class="py-10 text-center">
+  <div class="glass inline-block px-10 py-8 rounded-3xl">
+    <h1 class="text-2xl font-bold mb-2">Pago seguro MAXIQUEEN OS</h1>
+    <p class="mb-4 text-zinc-300">Finaliza tu compra usando MercadoPago.</p>
+
+<script
+  src="https://www.mercadopago.com.co/integrations/v1/web-payment-checkout.js"
+  data-preference-id="453634078-e7931b13-abe1-45f2-95db-398ab50f1db0"
+  data-source="button">
+</script>
+</div>
+</section>
+<!-- Tawk.to -->
+<script type="text/javascript">
+var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+(function(){
+  var s1=document.createElement("script"); s1.async=true;
+  s1.src='https://embed.tawk.to/xxxxxxxxxxxxxxxxxxxxxxxxxxxxx/default';
+  s1.charset='UTF-8';
+  s1.setAttribute('crossorigin','*');
+  var s0=document.getElementsByTagName("script")[0];
+  s0.parentNode.insertBefore(s1,s0);
+})();
+</script>
+<!-- End of Tawk.to -->
+ <script>
+  window.$crisp=[];
+  window.CRISP_WEBSITE_ID="TU_WEBSITE_ID";
+  (function() {
+    var d = document;
+    var s = d.createElement("script");
+    s.src = "https://client.crisp.chat/l.js";
+    s.async = 1;
+    d.getElementsByTagName("head")[0].appendChild(s);
+  })();
+</script>
+
+<!-- Widget flotante -->
+<div id="chat-widget">
+  <!-- Botón circular con logo -->
+  <div id="chat-toggle">
+    <img src="logo.png" alt="Logo MAXIQUEEN" />
+  </div>
+
+  <!-- Caja del chat -->
+  <div id="chat-box">
+    <div class="chat-header">
+      <span>Chat MAXIQUEEN</span>
+      <button id="close-chat">✕</button>
+    </div>
+    <div class="chat-body">
+      <p>Bienvenido al chat institucional de MAXIQUEEN_OS</p>
+    </div>
+  </div>
+</div>
+
+<style>
+#chat-widget {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  font-family: Arial, sans-serif;
+}
+
+/* Botón circular */
+#chat-toggle img {
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.25);
+  transition: transform 0.3s ease;
+}
+#chat-toggle img:hover {
+  transform: scale(1.1);
+}
+
+/* Caja del chat */
+#chat-box {
+  display: none;
+  width: 320px;
+  height: 420px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+  overflow: hidden;
+  animation: fadeIn 0.4s ease;
+}
+
+.chat-header {
+  background: #6a1b9a; /* color institucional */
+  color: #fff;
+  padding: 10px;
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+}
+
+.chat-body {
+  padding: 12px;
+  height: calc(100% - 40px);
+  overflow-y: auto;
+}
+
+/* Animaciones */
+@keyframes fadeIn {
+  from {opacity: 0; transform: translateY(20px);}
+  to {opacity: 1; transform: translateY(0);}
+}
+</style>
+
+<script>
+const toggle = document.getElementById("chat-toggle");
+const chatBox = document.getElementById("chat-box");
+const closeBtn = document.getElementById("close-chat");
+
+toggle.addEventListener("click", () => {
+  chatBox.style.display = "block";
+  toggle.style.display = "none";
+});
+
+closeBtn.addEventListener("click", () => {
+  chatBox.style.display = "none";
+  toggle.style.display = "block";
+});
+</script>
+
+</body>
+</html>
